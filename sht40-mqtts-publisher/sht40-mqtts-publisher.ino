@@ -4,9 +4,9 @@
 #include <PubSubClient.h>
 #include <WiFiClientSecure.h>
 #include <Wire.h>
-#include <Adafruit_AHTX0.h>
+#include <Adafruit_SHT4x.h>
 
-Adafruit_AHTX0 aht;
+Adafruit_SHT4x sht4;
 WiFiClientSecure wifi_client;
 PubSubClient mqtts_client(wifi_client);
 
@@ -74,8 +74,8 @@ void setup() {
   Wire.begin();
 #endif
 
-  if (!aht.begin(&Wire)) {
-    Serial.println("Failed to find AHT20 sensor. Check wiring!");
+  if (!sht4.begin(&Wire)) {
+    Serial.println("Failed to find SHT40 sensor. Check wiring!");
     while (1) delay(1000);
   }
   setup_wifi();
@@ -103,10 +103,10 @@ void loop() {
   lastMsg = now;
 
   sensors_event_t humidity, temp;
-  if (aht.getEvent(&humidity, &temp)) {
+  if (sht4.getEvent(&humidity, &temp)) {
     Serial.printf("Temperature: %.1f °C, Humidity: %.1f %\n", temp.temperature, humidity.relative_humidity);
   } else {
-    Serial.println("Failed to read from DHT20");
+    Serial.println("Failed to read from SHT40");
     return;
   }
 
