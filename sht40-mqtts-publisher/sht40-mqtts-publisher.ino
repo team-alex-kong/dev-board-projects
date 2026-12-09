@@ -7,6 +7,7 @@
 #include <Adafruit_SHT4x.h>
 
 Adafruit_SHT4x sht4;
+bool sensor_ready = false;
 WiFiClientSecure wifi_client;
 PubSubClient mqtts_client(wifi_client);
 
@@ -74,10 +75,7 @@ void setup() {
   Wire.begin();
 #endif
 
-  if (!sht4.begin(&Wire)) {
-    Serial.println("Failed to find SHT40 sensor. Check wiring!");
-    while (1) delay(1000);
-  }
+  sensor_ready = sht4.begin(&Wire);
   setup_wifi();
 #if defined(MQTT_SSL_SET_INSECURE)
   Serial.println("wifi_client.setInsecure(), SSL certificate verification skipped");
@@ -102,11 +100,13 @@ void loop() {
 
   lastMsg = now;
 
+  if (!sensor_ready) sensor_ready = sht4.begin(&Wire);
   sensors_event_t humidity, temp;
-  if (sht4.getEvent(&humidity, &temp)) {
-    Serial.printf("Temperature: %.1f °C, Humidity: %.1f %\n", temp.temperature, humidity.relative_humidity);
+  if (sensor_ready && sht4.getEvent(&humidity, &temp)) {
+    Serial.printf("Temperature: %.1f °C, Humidity: %.1f %%\n", temp.temperature, humidity.relative_humidity);
   } else {
-    Serial.println("Failed to read from SHT40");
+    sensor_ready = false;
+    Serial.println("Failed to read from SHT40, will reinitialize");
     return;
   }
 
